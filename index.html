@@ -42,10 +42,52 @@ footer{text-align:center;color:#657394;font-size:11px;padding:0 20px 24px}
 <section class="below"><div><h3>NEXUS wächst mit dir.</h3><p>Dies ist die erste Website-Version mit deinem ausgewählten Avatar und einer interaktiven Oberfläche.<br>Die Chat-Antworten sind aktuell eine lokale Demo – für echte KI verbinden wir später sicher einen KI-Dienst.</p></div><span class="pill">VERSION 0.1 · WEB</span></section>
 </main>
 <footer> NEXUS · Persönliche KI-Oberfläche · Läuft lokal im Browser</footer>
+
 <script>
-const form=document.getElementById('chatForm'),input=document.getElementById('messageInput'),messages=document.getElementById('messages');
-form.addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text)return;add(text,'user');input.value='';setTimeout(()=>add('Ich habe deine Nachricht erhalten. Sobald wir eine KI-Schnittstelle verbinden, kann ich dir darauf intelligent antworten.','bot'),350)});
-function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+const API_URL = "https://nexus-api.85nv4gy49h.workers.dev";
+
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const messages = document.getElementById("messages");
+
+function add(text, kind) {
+  const el = document.createElement("div");
+  el.className = "msg " + kind;
+  el.textContent = text;
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  add(text, "user");
+  input.value = "";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: text })
+    });
+
+    if (!response.ok) {
+      throw new Error("Serverfehler");
+    }
+
+    const data = await response.json();
+    add(data.reply, "bot");
+
+  } catch (error) {
+    add("Ich kann meinen Server gerade nicht erreichen.", "bot");
+  }
+});
 </script>
+
 </body>
 </html>
